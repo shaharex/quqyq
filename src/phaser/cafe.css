@@ -1,0 +1,33 @@
+.ortaq-cafe { width: 100%; container-type: inline-size; }
+.ortaq-cafe-viewport { position: relative; aspect-ratio: 5/3; overflow: hidden; background: #405747; }
+.ortaq-cafe-stage { position: absolute; inset: 0; }
+.ortaq-cafe-stage canvas { display: block; image-rendering: pixelated; touch-action: manipulation; }
+.ortaq-talk {
+  position: absolute; z-index: 1; left: 66%; bottom: 79%; transform: translateX(-50%);
+  display: grid; place-items: end center; min-height: 44px; padding: 0 0 5px; border: 0;
+  color: #293b31; background: transparent; cursor: pointer; font: 650 14px/1.1 system-ui, sans-serif;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.ortaq-talk[hidden] { display: none; }
+.ortaq-talk span {
+  position: relative; display: flex; align-items: center; gap: 7px; padding: 9px 12px;
+  border: 1.5px solid #314237; border-radius: 7px; background: #fff1c9;
+  box-shadow: 0 3px 0 #534b36a6; white-space: nowrap;
+}
+.ortaq-talk span::after {
+  content: ''; position: absolute; left: calc(50% - 4px); bottom: -5px; width: 7px; height: 7px;
+  background: inherit; border-right: 1.5px solid #314237; border-bottom: 1.5px solid #314237; transform: rotate(45deg);
+}
+.ortaq-talk:is(:hover,:focus-visible) span { background: #ffe5a0; }
+.ortaq-talk:focus-visible { outline: 3px solid #fff5ce; outline-offset: 3px; border-radius: 7px; }
+@container (max-width: 540px) {
+  .ortaq-cafe-viewport { aspect-ratio: 4/3; }
+  .ortaq-cafe-stage { left: -13%; right: -12%; }
+  .ortaq-talk { font-size: 12px; }
+  .ortaq-talk span { padding: 7px 9px; gap: 5px; }
+}
+@container (max-width: 420px) {
+  .ortaq-cafe-viewport { aspect-ratio: 10/9; }
+  .ortaq-cafe-stage { left: -26%; right: -24%; }
+}
+

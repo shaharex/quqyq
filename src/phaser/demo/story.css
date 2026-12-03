@@ -1,0 +1,46 @@
+/* The story shares its stage with the Phaser cafe and the two illustrated locations. */
+html:not(.game-expanded) main { max-width: 1040px; }
+.game-card .arena { position: relative; background-color: #243c30; min-width: 0; overflow: hidden; }
+#setting { position: absolute; left: 14px; bottom: 13px; z-index: 1; pointer-events: none; padding: 5px 10px; background: #233e32ed; color: #fff3d8; border: 1px solid #a29670; border-radius: 4px; font-size: 12px; }
+.game-card:not([data-place="cafe"]) #cafe { visibility: hidden; pointer-events: none; }
+.game-card[data-place="desk"] .arena { background-image: url('/assets/cafe/student-room.png'); }
+.game-card[data-place="centre"] .arena { background-image: url('/assets/cafe/legal-centre.png'); }
+.game-card:not([data-place="cafe"]) .arena { image-rendering: pixelated; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.game-card[data-step="verifyContract"] .playfield { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.game-card[data-step="verifyContract"] .arena { display: grid; place-items: center; }
+html:not(.game-expanded) .arena #cafe { width: 100%; }
+html:not(.game-expanded) .game-card #conversation { position: static; }
+.game-card #conversation { background: #fff6df; }
+.journal h2 { font: 500 clamp(24px,2.5vw,34px)/1.08 'PT Serif',Georgia,serif; margin: 7px 0 12px; letter-spacing: -.025em; }
+.story-meta { color: #725d42; font-size: 12px; font-weight: 650; }
+.story-meta span { color: #a47f50; padding: 0 4px; }
+.story-note, .utterance p, .paper p, .outcome, .hint { font-size: 15px; line-height: 1.45; }
+.utterance { margin: 12px 0; border-left: 2px solid #b7bfa1; padding-left: 11px; }
+.utterance strong { font-size: 12px; color: #46664e; }
+.utterance p { margin: 2px 0; }
+.paper { padding: 11px 13px; border: 1px solid #cfc29f; background: #fffaf0; border-radius: 4px; margin: 10px 0; }
+.paper summary { cursor: pointer; color: #614e36; font-weight: 650; font-size: 14px; }
+.paper p { margin: 6px 0; }
+.paper small { color: #74664f; }
+.hint, .outcome { padding: 10px 12px; background: #f1e5c6; border-left: 3px solid #b98849; }
+.exercises { display: grid; gap: 7px; }
+.exercises label { display: grid; gap: 4px; font-size: 14px; }
+.exercises .answer { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; padding: 7px 10px; border: 1px solid #cebfa0; border-radius: 4px; background: #fffaf0; }
+.exercises input { accent-color: #456b50; flex: none; }
+.exercises select { width: 100%; padding: 6px; min-height: 42px; color: inherit; background: #fffaf0; font: inherit; }
+#journal { margin-left: auto; }
+.journal-trigger,.journal header button { min-height: 44px; border: 1px solid #a39d7c; background: #385543; color: #fff4da; border-radius: 5px; padding: 7px 11px; font-family: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.journal { width: min(560px,92vw); max-height: 80dvh; border: 2px solid #6d735b; border-radius: 8px; padding: 20px; background: #fff6df; color: #2b4434; }
+.journal header { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; }
+.journal::backdrop { background: #15291eda; }
+.journal a { color: #305942; }
+.game-expanded .game-card[data-step="verifyContract"] .playfield { grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); grid-template-rows: minmax(0,1fr); }
+.game-expanded .game-card[data-step="verifyContract"] #conversation { max-height: 100%; width: 100%; overflow: hidden; }
+@media(max-width:700px) and (orientation:portrait) {
+  .game-card[data-step="verifyContract"] .playfield,
+  .game-expanded .game-card[data-step="verifyContract"] .playfield { display: flex; flex-direction: column; }
+  .game-expanded .game-card[data-step="verifyContract"] #conversation { flex: 1; min-height: 0; }
+  #setting { left: 6px; bottom: 5px; font-size: 10px; padding: 3px 6px; }
+  .task-bar .task-symbol { display: none; }
+}
+
