@@ -1,0 +1,54 @@
+.counter-props { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: background-color .8s ease; }
+.counter-props.evening { background: #9b53251a; }
+.counter-props[data-beat="stayed"] { background: #1e28474d; }
+.counter-prop {
+  position: absolute; top: 37%; transform: translate(-50%, -8px); min-width: 44px; min-height: 44px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: auto;
+  padding: 0; border: 0; background: transparent; cursor: pointer; color: #273b2e;
+  font: 650 clamp(11px, 1.4vw, 14px)/1.2 system-ui, sans-serif;
+}
+.counter-prop span { background: #fff2cf; padding: 4px 7px; border: 1px solid #7d704c; border-radius: 4px; white-space: nowrap; }
+.counter-prop:is(:hover,:focus-visible) span { background: #ffdd97; }
+.counter-prop:disabled { pointer-events: none; }
+.counter-prop:disabled span { visibility: hidden; }
+.prop-phone { left: 59%; }
+.prop-apron { left: 76%; }
+.prop-phone i { display: block; width: 19px; height: 12px; background: #a9cfbb; border: 3px solid #33453c; transform: skew(-16deg); box-shadow: 1px 2px #8d7352; }
+.prop-apron i { width: 31px; height: 17px; background: linear-gradient(15deg,#5a714f 45%,#8d9b65 47% 55%,#576543 57%); clip-path: polygon(10% 37%,29% 35%,32% 0,63% 0,68% 30%,90% 35%,100% 100%,0 100%); }
+.counter-props[data-beat="offer"] .prop-apron i { animation: place-apron .65s ease-out; }
+@keyframes place-apron { from { transform: translate(-10px,-12px); opacity: .2; } }
+.shift-replies { margin-top: 8px; }
+.shift-replies:empty { display: none; }
+.shift-replies button:disabled { opacity: .68; cursor: default; }
+.shift-phone {
+  width: min(314px, 90vw); padding: 0; border: 7px solid #273a33; border-radius: 23px;
+  max-height: 88dvh; overflow: auto; background: #fcf5e4; color: #253a30; box-shadow: 0 15px 55px #19282185;
+}
+.shift-phone::backdrop { background: #192b228c; }
+.shift-phone header { display: flex; align-items: center; justify-content: space-between; background: #304b3c; color: #fff5dd; padding: 0 9px 0 15px; }
+.shift-phone button, .shift-phone a { font: 600 14px/1.35 system-ui, sans-serif; cursor: pointer; }
+.shift-phone header button { background: transparent; color: inherit; border: 0; width: 44px; height: 44px; }
+.phone-screen { min-height: min(320px, 60dvh); padding: 15px; }
+.phone-screen h2 { margin: 0 0 15px; font: 500 28px/1.1 Georgia,serif; }
+.phone-apps { display: grid; gap: 8px; }
+.phone-apps button,.phone-back,.phone-screen a { border: 1px solid #aaac91; background: #edf0df; color: #254c38; min-height: 44px; border-radius: 6px; padding: 9px; }
+.phone-apps button { display: flex; align-items: center; justify-content: space-between; }
+.phone-screen a { display: inline-block; }
+.phone-back { margin-top: 12px; }
+.shift-messages { list-style: none; display: grid; gap: 7px; margin: 0; padding: 0; }
+.shift-messages li { justify-self: start; max-width: 90%; padding: 7px 11px; border-radius: 9px; background: #e3dfcd; line-height: 1.35; }
+.shift-messages li[data-author="Арман"] { justify-self: end; background: #d7e6cd; }
+.shift-messages small { display: block; color: #506551; font-weight: 650; }
+.game-card:is([data-step="arrival"],[data-step="firstDay"]) #journal { display: none; }
+@media (orientation: portrait) {
+  html .game-card[data-step="firstDay"] .playfield { min-height: min(570px, 79svh); }
+  html .game-card[data-step="firstDay"] #conversation { max-height: 53%; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  html .game-card[data-step="firstDay"] #conversation { width: 96%; max-height: 48%; }
+  .shift-dialogue .dialogue-portrait { display: none; }
+  .shift-dialogue .dialogue-line > div { grid-column: 1 / -1; }
+  .counter-prop { top: 32%; }
+}
+@media (prefers-reduced-motion: reduce) { .counter-props[data-beat="offer"] .prop-apron i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .counter-props { transition: none; } }

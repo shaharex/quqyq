@@ -47,7 +47,7 @@ export function mountCafe(parent: HTMLElement): () => void {
     audio: { noAudio: true }, banner: false, scene,
     callbacks: { postBoot: instance => {
       instance.canvas.setAttribute('role', 'img')
-      instance.canvas.setAttribute('aria-label', 'Кафе «Qala Coffee». Руслан ждёт Алихана у стойки.')
+      instance.canvas.setAttribute('aria-label', 'Кафе «Qala Coffee». Дана ждёт Армана у стойки.')
     } },
     input: { keyboard: false, mouse: { preventDefaultWheel: false }, touch: { capture: false } },
   })

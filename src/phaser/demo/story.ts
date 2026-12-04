@@ -2,8 +2,8 @@ import script from './script.json'
 import { documentNames, evidence, evidenceIds, type DocId, type Facts } from './documents'
 
 export const steps = [
-  'vacancy', 'chatHello', 'chatTerms', 'arrival', 'firstDay', 'requestContract', 'verifyContract',
-  'signed', 'workWithout', 'colleague', 'schedule', 'reviewJob',
+  'arrival', 'firstDay', 'requestContract', 'verifyContract',
+  'signed', 'colleague', 'schedule', 'reviewJob',
   'lateShift', 'agree', 'lateRecord', 'stay', 'missing', 'confirmHours', 'skipRecord', 'decline',
   'calculateHours', 'reviewHours', 'bank', 'payChat', 'paySigned', 'payUnsigned', 'witness',
   'payroll', 'calculatePay', 'materials', 'decision', 'wait', 'twoWeeks', 'prepareDemand',
@@ -38,33 +38,27 @@ function check(correct: string[], hint: string, distractors: string[] = []): Exe
 export function pageFor(s: Progress): Page {
   const idx = steps.indexOf(s.step)
   const chapter = idx < steps.indexOf('lateShift') ? 1 : idx < steps.indexOf('bank') ? 2 : 3
-  const cafe = chapter < 3 && !['vacancy', 'chatHello', 'chatTerms'].includes(s.step)
+  const cafe = chapter < 3
   const base: Page = { chapter, title: chapterTitles[chapter-1], place: cafe ? 'cafe' : 'desk',
-    date: chapter === 1 ? (cafe ? '1 сентября · 15:30' : '31 августа · 14:30') :
+    date: chapter === 1 ? (s.step === 'arrival' ? '29 августа · 15:55' : '1 сентября · 15:30') :
       chapter === 2 ? '12 сентября · 20:50' : (s.waited ? '21 октября' : '7 октября'), options: [] }
   const page = (data: Partial<Page>): Page => ({ ...base, ...data })
   const worked = s.overtime !== 'declined'
   const confirmed = s.overtime === 'agreed' || s.overtime === 'confirmed'
   switch (s.step) {
-    case 'vacancy': return page({ title: 'Первая подработка', paper: 'vacancy', lines: lines.vacancy,
-      note: 'Алихан Сейтов, 19 лет. После пар он ищет работу в Алматы.',
-      options: [go('chatHello', 'Написать менеджеру', { docs: ['vacancy'] })] })
-    case 'chatHello': return page({ title: 'Переписка с Русланом', lines: lines.chatHello, options: [go('chatTerms', 'Уточнить оплату')] })
-    case 'chatTerms': return page({ title: 'Условия подработки', lines: lines.chatTerms,
-      options: [go('arrival', 'Сохранить переписку и прийти в кафе', { docs: ['chat'] })] })
-    case 'arrival': return page({ title: 'Подойди к Руслану у стойки' })
-    case 'firstDay': return page({ lines: lines.firstDay, options: [
-      go('requestContract', 'Я бы хотел сначала подписать договор. Можем оформить его сегодня?'),
-      go('workWithout', 'Хорошо, тогда начну работать. Договор подпишем позже.')] })
+    case 'arrival': return page({ title: 'Подойди к Дане у стойки' })
+    case 'firstDay': return page({ title: 'До открытия', date: '29 августа · 15:55', options: [
+      go('requestContract', 'Вернуться за договором · 1 сентября', { facts: { firstShiftEnd: 'deferred' } }),
+      go('colleague', 'Следующая встреча · 1 сентября', { facts: { firstShiftEnd: 'left' } }),
+      go('colleague', 'Следующая встреча · 1 сентября', { facts: { firstShiftEnd: 'stayed' } })] })
     case 'requestContract': return page({ title: 'Два экземпляра', lines: lines.requestContract,
       options: [go('verifyContract', 'Посмотреть договор')] })
     case 'verifyContract': return page({ title: 'Проверь договор', paper: 'contract',
-      note: 'Сверь договор с сообщениями Руслана и отметь пять условий, которые важно проверить перед подписью.',
+      note: 'Что Арману важно проверить перед подписью? Отметь пять пунктов в договоре. Сверяйся с объявлением и словами Даны.',
       task: check(['Работодатель', 'Дата начала работы', 'Рабочий график', 'Размер оплаты', 'Дата выплаты'],
-        'Сверь, кто нанимает Алихана, когда он начинает, в какие дни работает, сколько получает и когда.', ['Цвет фартука']),
+        'Сверь, кто нанимает Армана, когда он начинает, в какие дни работает, сколько получает и когда.', ['Цвет фартука']),
       options: [go('signed', 'Подписать и забрать экземпляр', { facts: { contract: true }, docs: ['contract'], points: 25 })] })
-    case 'signed': return page({ title: 'Экземпляр у Алихана', lines: lines.signed, options: [go('schedule', 'Получить график')] })
-    case 'workWithout': return page({ title: 'Первая смена без договора', lines: lines.workWithout, options: [go('colleague', 'Поговорить с Аружан')] })
+    case 'signed': return page({ title: 'Экземпляр у Армана', lines: lines.signed, options: [go('schedule', 'Получить график')] })
     case 'colleague': return page({ title: 'Совет коллеги', lines: lines.colleague,
       task: pick(['Переписку и график', 'Только меню кафе'], 'Переписку и график', 'Аружан советует сохранить договорённости о сменах.'),
       options: [go('schedule', 'Сохранить подтверждения', { points: 10 })] })
@@ -82,7 +76,7 @@ export function pageFor(s: Progress): Page {
       options: [go('calculateHours', 'Сохранить запись о работе', { docs: ['hours'] })] })
     case 'stay': return page({ title: 'Ещё два часа', lines: lines.stay, options: [go('missing', 'Проверить запись утром')] })
     case 'missing': return page({ title: 'В записи только пять часов', date: '13 сентября', lines: lines.missing,
-      options: [go('confirmHours', 'Написать Руслану'), go('skipRecord', 'Ничего не делать')] })
+      options: [go('confirmHours', 'Написать Дане'), go('skipRecord', 'Ничего не делать')] })
     case 'confirmHours': return page({ title: 'Сообщение о переработке', date: '13 сентября', lines: lines.confirmHours,
       options: [go('calculateHours', 'Сохранить переписку', { facts: { overtime: 'confirmed' }, docs: ['hours'] })] })
     case 'skipRecord': return page({ title: 'Запись без подтверждения', date: '13 сентября', lines: lines.skipRecord,
@@ -95,9 +89,9 @@ export function pageFor(s: Progress): Page {
       options: [go('reviewHours', 'Проверить ответ')] })
     case 'reviewHours': return page({ title: 'Часы и подтверждения', date: 'После смены', place: 'centre',
       lines: { agreed: lines.reviewAgreed, confirmed: lines.reviewConfirmed, missing: lines.reviewMissing, declined: lines.reviewDeclined }[s.overtime],
-      note: 'Алихану 19 лет. Работников младше 18 лет нельзя привлекать к сверхурочной работе.',
+      note: 'Арману 19 лет. Работников младше 18 лет нельзя привлекать к сверхурочной работе.',
       options: [go('bank', '5 октября · День зарплаты')] })
-    case 'bank': return page({ date: '5 октября · 22:00', lines: lines.bank, note: 'Алихан открывает банковское приложение. Перевода за сентябрь нет.',
+    case 'bank': return page({ date: '5 октября · 22:00', lines: lines.bank, note: 'Арман открывает банковское приложение. Перевода за сентябрь нет.',
       options: [go('payChat', 'Проверить счёт утром', { docs: ['bank'] })] })
     case 'payChat': return page({ title: 'Зарплата не поступила', date: '6 октября · 10:00', lines: lines.payChat,
       options: [s.contract ? go('paySigned', 'Сослаться на договор') : go('payUnsigned', 'Напомнить о договорённости')] })
@@ -110,7 +104,7 @@ export function pageFor(s: Progress): Page {
     case 'payroll': return page({ title: 'Расчёт за сентябрь', paper: 'payroll',
       options: [go('calculatePay', 'Сверить часы', { docs: ['payroll'] })] })
     case 'calculatePay': return page({ title: 'Сколько должны начислить?',
-      note: '13 обычных смен по 5 часов. Ставка — 1 500 ₸. ' + (worked ? '12 сентября Алихан отработал ещё два часа.' : 'Все смены закончились по графику.') + ' Выбери начисление до удержаний, без пени.',
+      note: '13 обычных смен по 5 часов. Ставка — 1 500 ₸. ' + (worked ? '12 сентября Арман отработал ещё два часа.' : 'Все смены закончились по графику.') + ' Выбери начисление до удержаний, без пени.',
       task: pick(['90 000 ₸', '97 500 ₸', '100 500 ₸', '102 000 ₸'], worked ? '102 000 ₸' : '97 500 ₸',
         worked ? '65 × 1 500 + 2 × 1 500 × 1,5 = 102 000 ₸.' : '65 часов × 1 500 ₸ = 97 500 ₸.'),
       options: [go('materials', 'Проверить расчёт', { points: 15 })] })
@@ -161,7 +155,7 @@ export function pageFor(s: Progress): Page {
       options: [go('summary', 'Посмотреть мой результат', { points: 5 })] })
     case 'summary': return page({ title: { wait: 'Потерянное время', demand: 'Вопрос удалось урегулировать', inspection: 'Официальное обращение' }[s.ending], place: 'centre',
       lines: [['Трудоустройство', s.contract ? 'Подписанный договор подтверждает согласованные условия.' : 'Договора нет. Сохранились переписка, график, предварительный расчёт и сообщение Аружан.'],
-        ['Дополнительные часы', { agreed: 'Согласование и выполнение переработки подтверждены.', confirmed: 'Руслан подтвердил работу до 23:00 в переписке.', missing: 'Для двух дополнительных часов ещё нужны подтверждения.', declined: 'Алихан закончил смену в 21:00. Дополнительных часов нет.' }[s.overtime]],
+        ['Дополнительные часы', { agreed: 'Согласование и выполнение переработки подтверждены.', confirmed: 'Дана подтвердила работу до 23:00 в переписке.', missing: 'Для двух дополнительных часов ещё нужны подтверждения.', declined: 'Арман закончил смену в 21:00. Дополнительных часов нет.' }[s.overtime]],
         ['Зарплата за сентябрь', (worked ? '102 000 ₸' : '97 500 ₸') + ' до удержаний. ' + { wait: 'Зарплата задержана, защита прав по-прежнему возможна.', demand: 'В этой ветке работодатель выплатил подтверждённую сумму и пеню.', inspection: 'Учебное обращение зарегистрировано, результат рассмотрения ещё неизвестен.' }[s.ending]]],
       outcome: s.score + ' / 100 · ' + (s.score >= 90 ? 'Отлично разбираешься в трудовых правах' : s.score >= 70 ? 'Знаешь основные способы защиты' : s.score >= 50 ? 'Стоит повторить отдельные положения' : 'Рекомендуется пройти историю повторно') })
   }

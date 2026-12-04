@@ -2,10 +2,12 @@ import { createStore } from 'zustand/vanilla'
 import { pageFor, type Step, type Progress, type Exercise } from './story'
 
 const initial: Progress = {
-  step: 'vacancy', docs: [], score: 0, contract: false,
+  step: 'arrival', docs: ['vacancy', 'chat'], score: 0, contract: false, firstShiftEnd: undefined,
   overtime: 'declined', waited: false, ending: 'wait',
 }
 interface GameState extends Progress {
+  started: boolean
+  begin(): void
   run: number
   interviews: number
   startInterview(): void
@@ -21,10 +23,11 @@ export function isExerciseSolved(task: Exercise | undefined, answers: string[]) 
 }
 
 export const demoStore = createStore<GameState>((set, get) => ({
-  ...initial, run: 0, interviews: 0,
-  startInterview: () => set(s => s.step === 'arrival'
+  ...initial, started: false, run: 0, interviews: 0,
+  begin: () => set({ started: true }),
+  startInterview: () => set(s => s.started && s.step === 'arrival'
     ? { step: 'firstDay', interviews: s.interviews + 1 } : s),
-  restart: () => set(s => ({ ...initial, run: s.run + 1 })),
+  restart: () => set(s => ({ ...initial, started: false, interviews: 0, run: s.run + 1 })),
   advance: (step, index, answers = []) => {
     const s = get()
     if (s.step !== step) return false

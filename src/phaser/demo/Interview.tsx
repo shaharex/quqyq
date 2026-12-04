@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from 'zustand'
 import { demoStore } from './store'
 import { ContractReview } from './ContractReview'
+import { CounterEpisode } from './CounterEpisode'
 import { pageFor, type Exercise, type Progress } from './story'
-import { documentNames, documentText, type DocId } from './documents'
+import { codeUrl, documentNames, documentText, evidence, shiftConfirmation, type DocId } from './documents'
 import script from './script.json'
 
 const portraits: Record<string, string> = {
-  Алихан: 'student',
-  Руслан: 'manager',
+  Арман: 'student',
+  Дана: 'manager',
   Аружан: 'colleague',
   Айгүл: 'adviser',
 }
@@ -51,16 +52,15 @@ function ScenePage({ state }: { state: Progress }) {
   const hint = useRef<HTMLParagraphElement>(null)
   const continueButton = useRef<HTMLButtonElement>(null)
   const summary = state.step === 'summary'
-  const vacancy = state.step === 'vacancy'
   const lines = page.lines ?? []
   const line = summary ? undefined : lines[lineIndex]
   const speaker = line?.[0].split(',')[0]
   const portrait = speaker && portraits[speaker]
   const hasDetails = Boolean(page.task || page.paper || page.outcome)
-  const hasNextLine = Boolean(line && (lineIndex + 1 < lines.length || (hasDetails && !vacancy)))
+  const hasNextLine = Boolean(line && (lineIndex + 1 < lines.length || hasDetails))
 
   useEffect(() => {
-    if (state.step !== 'vacancy' && title.current) {
+    if (title.current) {
       title.current.focus({ preventScroll: true })
       const bounds = title.current.getBoundingClientRect()
       if (bounds.top < 0 || bounds.bottom > innerHeight) title.current.scrollIntoView({ block: 'nearest' })
@@ -80,10 +80,10 @@ function ScenePage({ state }: { state: Progress }) {
   if (state.step === 'verifyContract' && page.task?.kind === 'check') {
     return <ContractReview page={page} task={page.task} title={title} state={state} />
   }
-  const spoken = Boolean(line && !vacancy)
+  const spoken = Boolean(line)
   const replies = page.options.map((opt, index) =>
     <button key={opt.next} onClick={() => { if (!demoStore.getState().advance(state.step, index, answers)) setError(true) }}>
-      {opt.label}<span aria-hidden="true">→</span>
+      {opt.label}
     </button>)
   return <section className={'dialogue-window' + (spoken ? ' dialogue-window-spoken' : '')} aria-labelledby="story-title">
     <header className="dialogue-heading">
@@ -91,9 +91,9 @@ function ScenePage({ state }: { state: Progress }) {
       <h2 id="story-title" ref={title} tabIndex={-1}>{page.title}</h2>
     </header>
     <div className="dialogue-scroll" ref={body}>
-      {page.note && (vacancy || !line || (page.lines?.length === 1 && !hasDetails)) && <p className="story-note">{page.note}</p>}
-      {page.paper && (!line || vacancy) &&
-        <Paper id={page.paper} state={state} open={['vacancy', 'payroll', 'receipt', 'schedule'].includes(page.paper)} />}
+      {page.note && (!line || (page.lines?.length === 1 && !hasDetails)) && <p className="story-note">{page.note}</p>}
+      {page.paper && !line &&
+        <Paper id={page.paper} state={state} open={['payroll', 'receipt', 'schedule'].includes(page.paper)} />}
       {line && <div className="dialogue-line" aria-live="polite">
         {portrait && <div className={'dialogue-portrait portrait-' + portrait} aria-hidden="true" />}
         <div>
@@ -104,7 +104,21 @@ function ScenePage({ state }: { state: Progress }) {
           <p>{line[1]}</p>
         </div>
       </div>}
-      {summary && lines.map(([label, text]) => <div className="utterance" key={label}><strong>{label}</strong><p>{text}</p></div>)}
+      {summary && <>
+        <h3>Твои решения</h3>
+        {state.firstShiftEnd && <div className="utterance"><strong>Первая смена</strong><p>{{
+          left: 'Ты ушёл на пары в 18:00.', stayed: 'Ты остался до закрытия.', deferred: 'Ты отложил выход до подписания договора.',
+        }[state.firstShiftEnd]} Дана написала: «{shiftConfirmation[state.firstShiftEnd]}»</p></div>}
+        {lines.map(([label, text]) => <div className="utterance" key={label}><strong>{label}</strong><p>{text}</p></div>)}
+        <h3>Что лежит в твоей папке</h3>
+        <ul className="evidence-list">{state.docs.map(id => <li key={id}>
+          <strong>{documentNames[id]}</strong><span>{{
+            ...evidence, vacancy: 'Условия из объявления о работе', demand: 'Письменное требование Армана о выплате',
+            inspection: 'Содержание обращения в инспекцию', receipt: 'Регистрация учебного обращения',
+          }[id]}</span>
+        </li>)}</ul>
+        <a className="code-link" href={codeUrl} target="_blank" rel="noreferrer">Трудовой кодекс РК на «Әділет»</a>
+      </>}
       {page.outcome && !line && <p className="outcome">{page.outcome}</p>}
       {page.task && !line && <Questions task={page.task} answers={answers} change={values => { setAnswers(values); setError(false) }} />}
       {error && <p className="hint" role="alert" ref={hint}>{page.task?.hint}</p>}
@@ -112,14 +126,15 @@ function ScenePage({ state }: { state: Progress }) {
     </div>
     {(hasNextLine || replies.length === 1 || summary) && <footer className="dialogue-actions replies">
       {hasNextLine
-        ? <button ref={continueButton} onClick={() => setLineIndex(lineIndex + 1)}>Дальше<span aria-hidden="true">→</span></button>
-        : summary ? <button onClick={() => demoStore.getState().restart()}>Пройти ещё раз</button> : replies}
+        ? <button ref={continueButton} onClick={() => setLineIndex(lineIndex + 1)}>Дальше</button>
+        : summary ? <button onClick={() => demoStore.getState().restart()}>Начать заново</button> : replies}
     </footer>}
   </section>
 }
 
 export function Interview() {
   const state = useStore(demoStore)
+  if (state.step === 'firstDay') return <CounterEpisode key={state.run} exits={pageFor(state).options} />
   return <ScenePage key={state.run + state.step} state={state} />
 }
 
@@ -128,14 +143,14 @@ export function Journal() {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialog.current?.close() }, [state.run])
   return <>
-    <button className="journal-trigger" onClick={() => dialog.current?.showModal()}>Папка · {state.docs.length}</button>
+    <button className="journal-trigger" onClick={() => dialog.current?.showModal()}>Папка <span>{state.docs.length}</span></button>
     <dialog ref={dialog} className="journal" aria-labelledby="journal-title">
-      <header><h2 id="journal-title">Папка Алихана</h2><button onClick={() => dialog.current?.close()}>Закрыть</button></header>
-      {state.docs.length === 0 && <p>Здесь появятся документы, которые Алихан сохранит по ходу истории.</p>}
-      {state.docs.map(id => <Paper key={id} id={id} state={state} />)}
+      <header><h2 id="journal-title">Папка Армана</h2><button onClick={() => dialog.current?.close()}>Закрыть</button></header>
+      {state.docs.length === 0 && <p>Здесь появятся документы, которые Арман сохранит по ходу истории.</p>}
+      {state.docs.map(id => <Paper key={state.run + id} id={id} state={state} />)}
       <details className="paper"><summary>Библиотека · Трудовой кодекс РК</summary>
         {script.library.map(([article, text]) => <p key={article}><b>Статья {article.trim()}.</b> {text.trim()}</p>)}
-        <a href="https://adilet.zan.kz/rus/docs/K1500000414" target="_blank" rel="noreferrer">Открыть кодекс на «Әділет»</a>
+        <a href={codeUrl} target="_blank" rel="noreferrer">Открыть кодекс на «Әділет»</a>
       </details>
     </dialog>
   </>

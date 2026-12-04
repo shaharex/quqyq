@@ -1,0 +1,56 @@
+:root {
+  --ink: #233d32;
+  --paper: #f6f2e8;
+  --rule: #c3bfac;
+  --mono: "Courier New", monospace;
+}
+[hidden], .game-expanded .game-card[hidden] { display: none !important; }
+body { background-color: var(--paper); background-image: radial-gradient(#71604221 .7px, transparent .8px); background-size: 5px 5px; }
+.masthead { background: var(--ink); border-bottom: 3px solid #d6ad6e; }
+.bar { width: min(calc(100% - 64px), 1160px); height: 64px; gap: 20px; }
+.brand { gap: 9px; font-size: 21px; }
+.series { border-left: 1px solid #7b8979; padding-left: 19px; color: #f0e6ca; font-size: 14px; }
+.game-controls { margin-left: auto; }
+.game-controls button { border-color: #748476; font-size: 14px; }
+html:not(.game-expanded) main { width: min(calc(100% - 64px), 1160px); max-width: none; }
+:where(button,a,summary,select,input):focus-visible { outline: 3px solid #b56b20; outline-offset: 2px; }
+.game-card { border-radius: 9px; }
+html:not(.game-expanded) .game-card[data-step="arrival"] #cafe { max-width: max(560px,calc((100svh - 275px) * 1.667)); margin: auto; }
+html:not(.game-expanded) .game-card[data-step="firstDay"] .playfield { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(280px,1fr); height: auto; min-height: 0; background: #294439; }
+html:not(.game-expanded) .game-card[data-step="firstDay"] .arena { position: relative; container-type: normal; align-content: center; }
+html:not(.game-expanded) .game-card[data-step="firstDay"] #cafe { width: 100%; }
+html:not(.game-expanded) .game-card[data-step="firstDay"] #conversation { position: static; width: 100%; max-height: none; justify-content: center; }
+html:not(.game-expanded) .shift-dialogue { border: 0; box-shadow: none; }
+.intro h1 { font-size: clamp(32px,4vw,53px); }
+.intro .overline, .intro .location span, .task-label { font-size: .75rem; letter-spacing: .06em; }
+.dialogue-line p, .story-note, .paper p, .outcome, .utterance p, .hint { font-size: 1rem; line-height: 1.45; }
+.dialogue-heading h2 { font-weight: 600; }
+.journal-trigger span { background: #eff0d9; color: var(--ink); margin-left: 5px; border-radius: 20px; padding: 2px 7px; }
+.game-card:is([data-step="arrival"],[data-step="firstDay"]) #journal { display: block; }
+.paper { padding: 0 13px; }
+.paper summary { padding-block: 12px; min-height: 44px; }
+.paper[open] { padding-bottom: 12px; }
+.journal { border-radius: 10px; }
+.evidence-list { list-style: none; padding: 0; display: grid; gap: 6px; }
+.evidence-list li { padding: 10px 14px; border-left: 3px solid #ab8a51; background: #f3ead4; }
+.evidence-list strong,.evidence-list span { display: block; }
+.evidence-list span { margin-top: 3px; line-height: 1.4; }
+.code-link { color: #2d5742; text-underline-offset: 3px; }
+html:not(.game-expanded) .game-card[data-step="summary"] .playfield { height: auto; }
+html:not(.game-expanded) .game-card[data-step="summary"] .arena { display: none; }
+html:not(.game-expanded) .game-card[data-step="summary"] #conversation { position: static; width: 100%; max-height: none; }
+.game-card[data-step="summary"] .dialogue-window { box-shadow: none; border: 0; border-radius: 0; }
+.game-card[data-step="summary"] .dialogue-heading, .game-card[data-step="summary"] .dialogue-scroll { padding: 20px clamp(16px,4vw,50px); }
+.game-card[data-step="summary"] .utterance strong { font-size: .95rem; }
+.game-expanded body:has(#cover:not([hidden])) { overflow: auto; display: block; background: #f8f8f3; }
+.game-expanded main:has(#cover:not([hidden])) { display: block; width: min(calc(100% - 32px),1160px); margin: auto; }
+@media (max-width: 760px) {
+  .bar, html:not(.game-expanded) main { width: calc(100% - 28px); }
+  .series { display: none; }
+  .task-bar { flex-wrap: wrap; }
+  .task-bar > [aria-live] { flex: 1; min-width: 10ch; }
+  html:not(.game-expanded) .game-card[data-step="firstDay"] .playfield { grid-template-columns: 1fr; }
+  html:not(.game-expanded) .game-card[data-step="firstDay"] .ortaq-cafe-viewport { aspect-ratio: 5/3; }
+  html:not(.game-expanded) .game-card[data-step="firstDay"] .ortaq-cafe-stage { inset: 0; }
+  .prop-apron { left: 83%; }
+}

@@ -1,5 +1,11 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type PreviewServer, type ViteDevServer } from 'vite'
+import { chatMiddleware } from './server/chat.mjs'
+
+function attachChat(server: ViteDevServer | PreviewServer) {
+  server.middlewares.use(chatMiddleware)
+}
 
 export default defineConfig({
-  build: { rollupOptions: { input: 'cafe-demo.html' } },
+  plugins: [{ name: 'quqyq-chat', configureServer: attachChat, configurePreviewServer: attachChat }],
+  build: { rollupOptions: { input: ['index.html', 'cafe-demo.html', 'preview.html'] } },
 })
